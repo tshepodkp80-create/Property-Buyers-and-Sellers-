@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Property and rentals</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: single narrow column, intro and contact strip first, form second, result panel after submit. */
+:root {
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --fg: #15202e;
+  --muted: #576577;
+  --line: #d8dfe8;
+  --accent: #1c4f8a;
+  --accent-fg: #ffffff;
+  --gold: #e0a100;
+  --gold-soft: #fbf1d3;
+  --danger: #b3261e;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1520; --surface: #152233; --fg: #e8eef6; --muted: #9db0c5; --line: #27384d;
+    --accent: #6fb0f5; --accent-fg: #07192d; --gold: #f0bb2e; --gold-soft: #2d2711; --danger: #ff8a80;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1520; --surface: #152233; --fg: #e8eef6; --muted: #9db0c5; --line: #27384d;
+  --accent: #6fb0f5; --accent-fg: #07192d; --gold: #f0bb2e; --gold-soft: #2d2711; --danger: #ff8a80;
+  color-scheme: dark;
+}
+:root { color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark; } }
+body { margin: 0; }
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font: 400 16px/1.55 var(--font-body);
+  padding-block: 20px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+h1, h2 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.12; }
+h1 { font-size: clamp(1.9rem, 7vw, 2.6rem); font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: 1.25rem; font-weight: 600; }
+p { margin: 0; }
+.lede { color: var(--muted); max-width: 54ch; }
+.tag { font: 600 0.75rem/1 var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+header { display: flex; flex-direction: column; gap: 10px; padding-top: 8px; }
+
+.intro { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.intro p { max-width: 58ch; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.chips li { background: var(--gold-soft); border-radius: 999px; padding: 6px 12px; font-size: 0.85rem; font-weight: 500; }
+
+.contact { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.contact-item { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.contact-item .k { font-size: 0.75rem; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; }
+.contact-item .v { font-weight: 600; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; user-select: all; }
+.contact-item .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+
+.btn { font: 600 0.9rem/1 var(--font-body); border-radius: 8px; padding: 10px 14px; border: 1px solid var(--line); background: transparent; color: var(--fg); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; min-height: 40px; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.big { width: 100%; min-height: 52px; font-size: 1rem; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+form, .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px 16px; display: flex; flex-direction: column; gap: 18px; }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+legend { font: 600 0.8rem/1 var(--font-body); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 0 0 10px; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+label, .lbl { font-weight: 500; font-size: 0.92rem; }
+input[type=text], input[type=tel], input[type=email], input[type=number], select, textarea {
+  font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px;
+  padding: 12px; width: 100%; min-height: 46px;
+}
+select { appearance: auto; }
+textarea { min-height: 84px; resize: vertical; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; border-color: var(--accent); }
+.money { position: relative; }
+.money span { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font-weight: 600; pointer-events: none; }
+.money input { padding-left: 32px; font-variant-numeric: tabular-nums; }
+.hint { font-size: 0.82rem; color: var(--muted); }
+.err { font-size: 0.82rem; color: var(--danger); min-height: 1.1em; }
+input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--danger); }
+
+.choice { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.choice input { position: absolute; opacity: 0; pointer-events: none; }
+.choice label { border: 1px solid var(--line); border-radius: 10px; padding: 12px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; background: var(--bg); height: 100%; }
+.choice label small { color: var(--muted); font-weight: 400; font-size: 0.8rem; }
+.choice input:checked + label { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--surface); }
+.choice input:focus-visible + label { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+.consent { display: flex; gap: 10px; align-items: flex-start; font-size: 0.88rem; color: var(--muted); }
+.consent input { width: 22px; height: 22px; margin-top: 1px; flex: none; accent-color: var(--accent); }
+
+.result h2 { color: var(--accent); }
+.steps { display: flex; flex-direction: column; gap: 14px; }
+.step { display: flex; flex-direction: column; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+.step:first-child { border-top: 0; padding-top: 0; }
+.docs { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 4px; }
+pre.summary { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 0.85rem/1.5 var(--font-body); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+.note { font-size: 0.82rem; color: var(--muted); }
+footer { font-size: 0.8rem; color: var(--muted); }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: no-preference) { .btn { transition: filter .15s, border-color .15s; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="tag">Property · Sales · Rentals</span>
+    <h1>Buy, sell or rent property with someone on the ground</h1>
+    <p class="lede">Tell me what you need below. You then send your details on WhatsApp, and I come back to you with the next step.</p>
+  </header>
+
+  <section class="intro" aria-label="About your property practitioner">
+    <p><strong>I am your Property Practitioner.</strong> If you are looking to buy or sell your house, or you are looking for a rental, or you want to rent your property out, talk to me.</p>
+    <p>I am your person on the ground, and we have clients looking for your property.</p>
+    <ul class="chips">
+      <li>Buy a house</li>
+      <li>Sell your house</li>
+      <li>Find a rental</li>
+      <li>Rent out your property</li>
+    </ul>
+  </section>
+
+  <section class="contact" aria-label="Contact details">
+    <div class="contact-item">
+      <span class="k">WhatsApp and calls</span>
+      <span class="v" id="phone">060 488 1861</span>
+      <div class="row">
+        <a class="btn" href="https://wa.me/27604881861" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="btn" href="tel:0604881861">Call</a>
+        <button class="btn" type="button" data-copy="0604881861">Copy</button>
+      </div>
+    </div>
+    <div class="contact-item">
+      <span class="k">Email</span>
+      <span class="v">tshepodkp80@gmail.com</span>
+      <div class="row">
+        <a class="btn" href="mailto:tshepodkp80@gmail.com">Email</a>
+        <button class="btn" type="button" data-copy="tshepodkp80@gmail.com">Copy</button>
+      </div>
+    </div>
+  </section>
+
+  <form id="app" novalidate>
+    <fieldset>
+      <legend>What do you need?</legend>
+      <div class="choice" role="radiogroup" aria-label="What do you need">
+        <div><input type="radio" name="kind" id="kind-buy" value="Buy a property" checked><label for="kind-buy">Buy<small>Find a house to buy</small></label></div>
+        <div><input type="radio" name="kind" id="kind-sell" value="Sell my property"><label for="kind-sell">Sell<small>Sell your house</small></label></div>
+        <div><input type="radio" name="kind" id="kind-rent" value="Find a rental"><label for="kind-rent">Rent<small>Find a place to rent</small></label></div>
+        <div><input type="radio" name="kind" id="kind-let" value="Rent out my property"><label for="kind-let">Rent out<small>Find a tenant for yours</small></label></div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>About you</legend>
+      <div class="grid2">
+        <div class="field"><label for="first">Name</label><input type="text" id="first" autocomplete="given-name" required><span class="err" data-err="first"></span></div>
+        <div class="field"><label for="last">Surname</label><input type="text" id="last" autocomplete="family-name" required><span class="err" data-err="last"></span></div>
+      </div>
+      <div class="field"><label for="cell">Cell number</label><input type="tel" id="cell" inputmode="tel" autocomplete="tel" placeholder="e.g. 082 123 4567" required><span class="err" data-err="cell"></span></div>
+      <div class="field"><label for="email">Email <span class="hint">(optional)</span></label><input type="email" id="email" autocomplete="email" inputmode="email"><span class="err" data-err="email"></span></div>
+    </fieldset>
+
+    <fieldset>
+      <legend id="legend-prop">The property you want</legend>
+      <div class="field"><label for="area" id="lbl-area">Area or suburb you want</label><input type="text" id="area" placeholder="e.g. Soweto, Naledi, Johannesburg South" required><span class="err" data-err="area"></span></div>
+      <div class="grid2">
+        <div class="field"><label for="ptype">Property type</label>
+          <select id="ptype" required>
+            <option value="">Choose one</option>
+            <option>House</option>
+            <option>Flat or apartment</option>
+            <option>Townhouse</option>
+            <option>Room or backroom</option>
+            <option>Vacant stand</option>
+            <option>Commercial</option>
+          </select><span class="err" data-err="ptype"></span></div>
+        <div class="field"><label for="beds">Bedrooms <span class="hint">(optional)</span></label>
+          <select id="beds">
+            <option value="">Any</option>
+            <option>1</option><option>2</option><option>3</option><option>4</option><option>5 or more</option>
+          </select></div>
+      </div>
+      <div class="field"><label for="price" id="lbl-price">Your maximum budget</label><div class="money"><span>R</span><input type="number" id="price" inputmode="decimal" min="0" step="any" required></div><span class="hint" id="hint-price">The most you want to pay</span><span class="err" data-err="price"></span></div>
+      <div class="field"><label for="notes">Anything else I should know <span class="hint">(optional)</span></label><textarea id="notes" placeholder="e.g. near a school, garage, pets allowed, move-in date"></textarea></div>
+    </fieldset>
+
+    <label class="consent" for="consent"><input type="checkbox" id="consent" required><span>I confirm the details are true and I agree that my personal information may be used to help me with my property request.</span></label>
+    <span class="err" data-err="consent"></span>
+
+    <button class="btn primary big" type="submit">Prepare my request</button>
+  </form>
+
+  <section class="panel result" id="result" hidden aria-live="polite">
+    <h2>Almost done. Two steps left.</h2>
+    <div class="steps">
+      <div class="step">
+        <strong>1. Send your request on WhatsApp</strong>
+        <pre class="summary" id="summary"></pre>
+        <a class="btn primary big" id="wa" href="https://wa.me/27604881861" target="_blank" rel="noopener">Open WhatsApp with my details</a>
+        <button class="btn" type="button" id="copy-summary">Copy request text</button>
+        <p class="note">Your request is only sent once you press send inside WhatsApp.</p>
+      </div>
+      <div class="step">
+        <strong id="docs-title">2. Email your documents</strong>
+        <ul class="docs" id="docs"></ul>
+        <p>Send them to <strong>tshepodkp80@gmail.com</strong> and put your name and surname in the subject line.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a class="btn" id="mail" href="mailto:tshepodkp80@gmail.com">Open email</a>
+          <button class="btn" type="button" data-copy="tshepodkp80@gmail.com">Copy email address</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>Property requests are subject to availability and agreement. Never pay a deposit or fee before you have viewed the property and signed a written agreement. Never share your banking PIN or password with anyone.</footer>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $("app");
+  var fmt = new Intl.NumberFormat("en-ZA", { maximumFractionDigits: 2 });
+  var rand = function (n) { return "R " + fmt.format(n).replace(/\u00a0/g, " "); };
+
+  var MODES = {
+    "Buy a property": {
+      legend: "The property you want", area: "Area or suburb you want",
+      price: "Your maximum budget", hint: "The most you want to pay", perMonth: false,
+      docsTitle: "2. Email your documents",
+      docs: ["Copy of your ID", "Latest 3 payslips", "Latest 3 months of bank statements", "Proof of address, not older than 3 months"]
+    },
+    "Sell my property": {
+      legend: "The property you are selling", area: "Where is the property? (area or suburb)",
+      price: "Asking price", hint: "The price you would like to get", perMonth: false,
+      docsTitle: "2. Email your documents",
+      docs: ["Copy of your ID", "Title deed or proof of ownership", "Latest rates and taxes account", "A few clear photos of the property"]
+    },
+    "Find a rental": {
+      legend: "The rental you want", area: "Area or suburb you want",
+      price: "Your maximum rent per month", hint: "The most you can pay each month", perMonth: true,
+      docsTitle: "2. Email your documents",
+      docs: ["Copy of your ID", "Latest 3 payslips", "Latest 3 months of bank statements", "Proof of address, not older than 3 months"]
+    },
+    "Rent out my property": {
+      legend: "The property you are renting out", area: "Where is the property? (area or suburb)",
+      price: "Rent you want per month", hint: "The monthly rent you would like to get", perMonth: true,
+      docsTitle: "2. Email your documents",
+      docs: ["Copy of your ID", "Title deed or proof of ownership", "Latest rates and taxes account", "A few clear photos of the property"]
+    }
+  };
+
+  function mode() { return form.querySelector('input[name="kind"]:checked').value; }
+
+  function applyMode() {
+    var m = MODES[mode()];
+    $("legend-prop").textContent = m.legend;
+    $("lbl-area").textContent = m.area;
+    $("lbl-price").textContent = m.price;
+    $("hint-price").textContent = m.hint;
+  }
+  Array.prototype.forEach.call(form.querySelectorAll('input[name="kind"]'), function (r) {
+    r.addEventListener("change", applyMode);
+  });
+  applyMode();
+
+  function copy(text, btn) {
+    var label = btn.textContent;
+    var done = function (ok) {
+      btn.textContent = ok ? "Copied" : "Press and hold to copy";
+      setTimeout(function () { btn.textContent = label; }, 1800);
+    };
+    try {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+    } catch (e) { done(false); }
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-copy]");
+    if (b) copy(b.getAttribute("data-copy"), b);
+  });
+
+  function setErr(id, msg) {
+    var el = form.querySelector('[data-err="' + id + '"]'), inp = $(id);
+    if (el) el.textContent = msg || "";
+    if (inp) { if (msg) inp.setAttribute("aria-invalid", "true"); else inp.removeAttribute("aria-invalid"); }
+  }
+
+  function validate() {
+    var bad = null, v = function (id) { return $(id).value.trim(); };
+    function fail(id, msg) { setErr(id, msg); if (!bad) bad = id; }
+    ["first", "last", "cell", "email", "area", "ptype", "price", "consent"].forEach(function (id) { setErr(id, ""); });
+    if (!v("first")) fail("first", "Enter your name.");
+    if (!v("last")) fail("last", "Enter your surname.");
+    var digits = v("cell").replace(/[\s\-()+]/g, "");
+    if (!/^(0\d{9}|27\d{9})$/.test(digits)) fail("cell", "Enter a 10 digit cell number, like 0821234567.");
+    if (v("email") && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("email"))) fail("email", "Enter a valid email address or leave it empty.");
+    if (v("area").length < 3) fail("area", "Enter the area or suburb.");
+    if (!v("ptype")) fail("ptype", "Choose a property type.");
+    if (!(parseFloat(v("price")) > 0)) fail("price", "Enter an amount.");
+    if (!$("consent").checked) fail("consent", "Tick the box to continue.");
+    if (bad) { var f = $(bad); f.focus(); f.scrollIntoView({ block: "center" }); }
+    return !bad;
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!validate()) return;
+    var kind = mode(), m = MODES[kind];
+    var price = rand(parseFloat($("price").value)) + (m.perMonth ? " per month" : "");
+    var lines = [
+      "Property request: " + kind,
+      "Name: " + $("first").value.trim() + " " + $("last").value.trim(),
+      "Cell: " + $("cell").value.trim()
+    ];
+    if ($("email").value.trim()) lines.push("Email: " + $("email").value.trim());
+    lines.push(
+      "Area: " + $("area").value.trim(),
+      "Property type: " + $("ptype").value,
+      "Bedrooms: " + ($("beds").value || "Any"),
+      m.price + ": " + price
+    );
+    if ($("notes").value.trim()) lines.push("Notes: " + $("notes").value.trim().replace(/\s*\n\s*/g, ", "));
+    lines.push("", "I will email my documents to tshepodkp80@gmail.com.");
+    var text = lines.join("\n");
+
+    $("summary").textContent = text;
+    $("wa").href = "https://wa.me/27604881861?text=" + encodeURIComponent(text);
+    $("mail").href = "mailto:tshepodkp80@gmail.com?subject=" + encodeURIComponent("Documents: " + $("first").value.trim() + " " + $("last").value.trim());
+    $("docs").innerHTML = "";
+    m.docs.forEach(function (d) { var li = document.createElement("li"); li.textContent = d; $("docs").appendChild(li); });
+    $("copy-summary").onclick = function () { copy(text, $("copy-summary")); };
+    $("result").hidden = false;
+    $("result").scrollIntoView({ block: "start", behavior: "smooth" });
+  });
+})();
+</script>
+</body>
+</html>
